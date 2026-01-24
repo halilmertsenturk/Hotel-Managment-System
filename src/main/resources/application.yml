@@ -40,3 +40,8 @@ management:
 hms:
   version: 1.0.0-SNAPSHOT
   environment: ${SPRING_PROFILES_ACTIVE:development}
+
+# JWT Configuration
+jwt:
+  secret: ${JWT_SECRET:your-secret-key-minimum-32-characters-long-for-hs256-algorithm}
+  expiration-ms: ${JWT_EXPIRATION_MS:86400000}  # 24 hours in milliseconds
