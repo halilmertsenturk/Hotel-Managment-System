@@ -6,19 +6,23 @@ Enterprise-grade Hotel Management System built with Spring Boot 3 and Java 21.
 
 - **Java 21**
 - **Spring Boot 3.2.0**
+- **Spring Security** (JWT-based stateless authentication)
+- **Spring Data JPA**
+- **PostgreSQL**
+- **Flyway** (database migrations)
 - **Maven**
-- **PostgreSQL** (configured, not yet connected)
 
 ## Project Structure
 
 ```
 com.hms
 ├── api/              # REST Controllers
-├── domain/           # Domain models and entities (future)
-├── service/          # Business logic layer (future)
-├── repository/       # Data access layer (future)
-├── config/           # Configuration classes (future)
-└── dto/              # Data Transfer Objects (future)
+├── domain/           # JPA Entities (User, Role)
+├── repository/       # Spring Data JPA Repositories
+├── service/          # Business logic layer
+├── security/         # JWT authentication & UserDetailsService
+├── config/           # Security & application configuration
+└── dto/              # Data Transfer Objects
 ```
 
 ## Getting Started
@@ -27,7 +31,7 @@ com.hms
 
 - Java 21
 - Maven 3.8+
-- PostgreSQL (optional for Day 1)
+- PostgreSQL 14+
 
 ### Running the Application
 
@@ -43,16 +47,46 @@ The application will start on `http://localhost:8080`
 curl http://localhost:8080/api/health
 ```
 
-## Day 1 Status
+### Authentication
 
-✅ Spring Boot project initialized  
-✅ Domain-based package structure created  
-✅ Health endpoint implemented (`/api/health`)  
-✅ PostgreSQL configuration prepared in `application.yml`
+**Login:**
+```bash
+curl -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "user@example.com", "password": "password"}'
+```
+
+**Authenticated Request:**
+```bash
+curl http://localhost:8080/api/protected \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+## Development Progress
+
+### Day 1 ✅
+- Spring Boot project initialized
+- Domain-based package structure created
+- Health endpoint implemented (`/api/health`)
+- PostgreSQL configuration prepared
+
+### Day 2 ✅
+- User and Role JPA entities with many-to-many relationship
+- JPA repositories (UserRepository, RoleRepository)
+- Flyway migration (`V1__create_user_and_role_tables.sql`)
+- Basic service layer for User and Role
+
+### Day 3 ✅
+- Spring Security configuration (stateless JWT)
+- JWT utility class (token generation & validation)
+- Custom UserDetailsService
+- JWT authentication filter
+- Login endpoint (`/api/auth/login`)
+- BCrypt password hashing
 
 ## Next Steps
 
-- Database connection setup
-- Domain model design
-- API endpoints for core hotel operations
-- Authentication and authorization
+- Role-based authorization (@PreAuthorize)
+- User registration endpoint
+- JWT refresh token mechanism
+- Department-specific modules (Front Desk, Housekeeping, etc.)
