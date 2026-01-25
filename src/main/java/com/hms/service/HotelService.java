@@ -3,7 +3,10 @@ package com.hms.service;
 import com.hms.domain.Hotel;
 import com.hms.dto.HotelRequest;
 import com.hms.dto.HotelResponse;
+import com.hms.exception.ResourceNotFoundException;
 import com.hms.repository.HotelRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,7 +49,7 @@ public class HotelService {
     @Transactional(readOnly = true)
     public HotelResponse findById(Long id) {
         Hotel hotel = hotelRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Hotel not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Hotel", id));
         return toResponse(hotel);
     }
 
@@ -61,11 +64,20 @@ public class HotelService {
     }
 
     /**
+     * Find all hotels with pagination.
+     */
+    @Transactional(readOnly = true)
+    public Page<HotelResponse> findAll(Pageable pageable) {
+        return hotelRepository.findAll(pageable)
+                .map(this::toResponse);
+    }
+
+    /**
      * Update hotel by ID.
      */
     public HotelResponse update(Long id, HotelRequest request) {
         Hotel hotel = hotelRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Hotel not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Hotel", id));
 
         hotel.setName(request.name());
         hotel.setAddress(request.address());
@@ -84,10 +96,9 @@ public class HotelService {
      * Delete hotel by ID.
      */
     public void delete(Long id) {
-        if (!hotelRepository.existsById(id)) {
-            throw new RuntimeException("Hotel not found with id: " + id);
-        }
-        hotelRepository.deleteById(id);
+        Hotel hotel = hotelRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Hotel", id));
+        hotelRepository.delete(hotel);
     }
 
     private HotelResponse toResponse(Hotel hotel) {

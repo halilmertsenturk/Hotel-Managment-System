@@ -21,7 +21,7 @@ import java.util.List;
 /**
  * REST controller for hotel management endpoints.
  * Role-based authorization:
- * - CREATE/UPDATE/DELETE: ADMIN, MANAGER
+ * - CREATE/UPDATE/DELETE: ADMIN, STAFF
  * - READ: Authenticated users
  */
 @RestController
@@ -36,10 +36,10 @@ public class HotelController {
 
     /**
      * Create a new hotel.
-     * Requires ADMIN or MANAGER role.
+     * Requires ADMIN or STAFF role.
      */
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<HotelResponse> create(@Valid @RequestBody HotelRequest request) {
         HotelResponse response = hotelService.create(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -67,10 +67,10 @@ public class HotelController {
 
     /**
      * Update hotel by ID.
-     * Requires ADMIN or MANAGER role.
+     * Requires ADMIN or STAFF role.
      */
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<HotelResponse> update(
             @PathVariable Long id,
             @Valid @RequestBody HotelRequest request
@@ -81,10 +81,10 @@ public class HotelController {
 
     /**
      * Delete hotel by ID.
-     * Requires ADMIN or MANAGER role.
+     * Requires ADMIN or STAFF role.
      */
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         hotelService.delete(id);
         return ResponseEntity.noContent().build();
